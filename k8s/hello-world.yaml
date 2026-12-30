@@ -74,7 +74,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: hello-world.arqdevops.com
+    - host: hw.arqdevops.com
       http:
         paths:
           - path: /
