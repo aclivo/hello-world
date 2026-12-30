@@ -1,0 +1,3 @@
+module github.com/aclivo/hello-world
+
+go 1.27.5
