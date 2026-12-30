@@ -39,7 +39,7 @@ When `PPROF_PORT` is set, CPU and memory profiles are served on that port under 
 
 1. In a pull request, change the code and bump the image tag in `k8s/hello-world.yaml`.
 2. Within 5 minutes of the merge to `main`, Tekton tests the commit, builds it with [ko](https://ko.build) and pushes the image to the registry inside the cluster.
-3. Argo CD syncs `k8s/` to the cluster, and [Argo Rollouts](https://argo-rollouts.readthedocs.io) makes a blue-green release: the new version starts next to the old one and must answer `/dice` and `/` correctly before it gets any visitors. The old one stops 30 seconds after the switch.
+3. Argo CD syncs `k8s/` to the cluster, and [Argo Rollouts](https://argo-rollouts.readthedocs.io) makes a blue-green release: the new version starts next to the old one and must answer `/dice` and `/` correctly before it gets any visitors. It is checked for 2 more minutes after the switch, and visitors go back to the old version if it stops answering correctly or restarts. The old one stops 3 minutes after the switch.
 
 The old version keeps serving if a test fails, the image isn't there yet, or the new version fails its checks.
 

@@ -21,7 +21,16 @@ spec:
       prePromotionAnalysis:
         templates:
           - templateName: hello-world-works
-      scaleDownDelaySeconds: 30 # the old version stays this long after the switch
+      # Keeps checking for 2 minutes after the switch. If a check fails, the
+      # visitors go back to the old version, so that one must still be running.
+      postPromotionAnalysis:
+        templates:
+          - templateName: hello-world-keeps-working
+        args:
+          - name: new-version
+            valueFrom:
+              podTemplateHashValue: Latest
+      scaleDownDelaySeconds: 180
   selector:
     matchLabels:
       app.kubernetes.io/name: hello-world
@@ -139,6 +148,55 @@ spec:
           headers:
             - key: Connection
               value: close
+---
+# After the switch. One bad answer is tolerated; a second one cancels the release.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: hello-world-keeps-working
+  namespace: hello-world
+spec:
+  args:
+    - name: new-version
+  metrics:
+    - name: dice
+      interval: 10s
+      count: 12
+      successCondition: result.value >= 1 && result.value <= 6
+      failureLimit: 1 # wrong answers
+      consecutiveErrorLimit: 1 # no answer, or an error status
+      provider:
+        web:
+          url: http://hello-world.hello-world.svc.cluster.local/dice
+          timeoutSeconds: 5
+          headers:
+            - key: Connection
+              value: close
+            - key: Accept
+              value: application/json
+    - name: greeting
+      interval: 10s
+      count: 12
+      successCondition: result contains "Hello World"
+      failureLimit: 1
+      consecutiveErrorLimit: 1
+      provider:
+        web:
+          url: http://hello-world.hello-world.svc.cluster.local/
+          timeoutSeconds: 5
+          headers:
+            - key: Connection
+              value: close
+    - name: restarts
+      interval: 10s
+      count: 12
+      successCondition: result[0] == 0
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring.svc.cluster.local:9090
+          query: >-
+            sum(kube_pod_container_status_restarts_total{namespace="hello-world",
+            container="hello-world", pod=~"hello-world-{{args.new-version}}-.*"}) or vector(0)
 ---
 # TLS uses Traefik's default wildcard certificate; HTTP redirects to HTTPS.
 apiVersion: networking.k8s.io/v1
