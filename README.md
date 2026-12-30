@@ -6,10 +6,13 @@ Live at https://hw.arqdevops.com
 
 | Path | Response |
 | --- | --- |
-| `/` | `Hello, World!` |
-| `/{name}` | `Hello, {name}!` |
-| `/dice` | `You rolled a 4!` (1 to 6; the result is also in the trace) |
+| `/` | `Hello World. Your lucky number is 4!` |
+| `/{name}` | `Hello {name}. Your lucky number is 4!` |
+| `/dice` | `You rolled a 4!` (1 to 6; the result is also in the trace). JSON with `Accept: application/json` |
 | `/healthz` | `ok` |
+
+The lucky number comes from an HTTP request to `/dice`, at `DICE_URL` (by default, this same server).
+Both requests share one trace. If the call fails, the greeting has no number.
 
 ## Develop
 
