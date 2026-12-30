@@ -16,3 +16,5 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    syncOptions:
+      - PruneLast=true # remove old resources only once the new ones are healthy
