@@ -48,7 +48,7 @@ func greet(w http.ResponseWriter, r *http.Request, logger *slog.Logger, dice *di
 		fmt.Fprintf(w, "Hello %s!\n", name)
 		return
 	}
-	fmt.Fprintf(w, "Hello %s. Your lucky number is %d!\n", name, number)
+	fmt.Fprintf(w, "Hello %s. Your lucky number is %d %s!\n", name, number, diceFace(number))
 }
 
 func main() {

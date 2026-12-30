@@ -51,10 +51,10 @@ func TestHandler(t *testing.T) {
 		code int
 		body string
 	}{
-		{"/", http.StatusOK, `Hello World\. Your lucky number is [1-6]!`},
-		{"/Ana", http.StatusOK, `Hello Ana\. Your lucky number is [1-6]!`},
-		{"/Tarc%C3%ADsio", http.StatusOK, `Hello Tarcísio\. Your lucky number is [1-6]!`},
-		{"/Ana%20Maria", http.StatusOK, `Hello Ana Maria\. Your lucky number is [1-6]!`},
+		{"/", http.StatusOK, `Hello World\. Your lucky number is [1-6] [⚀-⚅]!`},
+		{"/Ana", http.StatusOK, `Hello Ana\. Your lucky number is [1-6] [⚀-⚅]!`},
+		{"/Tarc%C3%ADsio", http.StatusOK, `Hello Tarcísio\. Your lucky number is [1-6] [⚀-⚅]!`},
+		{"/Ana%20Maria", http.StatusOK, `Hello Ana Maria\. Your lucky number is [1-6] [⚀-⚅]!`},
 		{"/dice", http.StatusOK, `You rolled a [1-6]!`},
 		{"/healthz", http.StatusOK, `ok`},
 		{"/a/b", http.StatusNotFound, `404 page not found`},

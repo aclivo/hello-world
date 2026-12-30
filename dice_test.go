@@ -52,3 +52,11 @@ func TestDiceRollsEverySide(t *testing.T) {
 		t.Errorf("rolled values outside 1-%d: %v", diceSides, seen)
 	}
 }
+
+func TestDiceFace(t *testing.T) {
+	for i, want := range []string{"⚀", "⚁", "⚂", "⚃", "⚄", "⚅"} {
+		if got := diceFace(i + 1); got != want {
+			t.Errorf("diceFace(%d) = %q, want %q", i+1, got, want)
+		}
+	}
+}

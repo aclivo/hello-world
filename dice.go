@@ -15,6 +15,9 @@ import (
 
 const diceSides = 6
 
+// diceFace returns the die symbol for a value from 1 to diceSides.
+func diceFace(value int) string { return string(rune('⚀' + value - 1)) }
+
 type diceResult struct {
 	Value int `json:"value"`
 }
