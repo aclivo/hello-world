@@ -22,6 +22,7 @@ func newMux() *http.ServeMux {
 	mux.HandleFunc("GET /{name}", func(w http.ResponseWriter, r *http.Request) {
 		greet(w, r.PathValue("name"))
 	})
+	mux.HandleFunc("GET /dice", handleDice)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprintln(w, "ok")
 	})
