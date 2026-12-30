@@ -28,10 +28,15 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hello-world
-          image: ghcr.io/aclivo/hello-world:0.2.0 # bump to release; CI publishes this tag
+          image: ghcr.io/aclivo/hello-world:0.3.0 # bump to release; CI publishes this tag
           ports:
             - name: http
               containerPort: 8080
+          env:
+            - name: OTEL_SERVICE_NAME
+              value: hello-world
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.monitoring.svc.cluster.local:4318
           readinessProbe:
             httpGet:
               path: /healthz
