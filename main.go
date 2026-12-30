@@ -14,13 +14,13 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func newMux() *http.ServeMux {
+func newMux(logger *slog.Logger, dice *diceClient) *http.ServeMux {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
-		greet(w, "World")
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		greet(w, r, logger, dice, "World")
 	})
 	mux.HandleFunc("GET /{name}", func(w http.ResponseWriter, r *http.Request) {
-		greet(w, r.PathValue("name"))
+		greet(w, r, logger, dice, r.PathValue("name"))
 	})
 	mux.HandleFunc("GET /dice", handleDice)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
@@ -29,15 +29,25 @@ func newMux() *http.ServeMux {
 	return mux
 }
 
-func newHandler(logger *slog.Logger, tp trace.TracerProvider) http.Handler {
-	return traceRequests(tp, logRequests(logger, newMux()))
+func newHandler(logger *slog.Logger, tp trace.TracerProvider, diceURL string) http.Handler {
+	return traceRequests(tp, logRequests(logger, newMux(logger, newDiceClient(diceURL, tp))))
 }
 
-// greet writes plain text explicitly, so a name containing HTML is never rendered.
-func greet(w http.ResponseWriter, name string) {
+// greet says hello with a number from the dice endpoint, or without one if that
+// fails. It writes plain text explicitly, so a name containing HTML is never rendered.
+func greet(w http.ResponseWriter, r *http.Request, logger *slog.Logger, dice *diceClient, name string) {
+	number, err := dice.roll(r.Context())
+
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	fmt.Fprintf(w, "Hello, %s!\n", name)
+	w.Header().Set("Cache-Control", "no-store")
+	if err != nil {
+		logger.Warn("no lucky number", "error", err,
+			"trace_id", trace.SpanContextFromContext(r.Context()).TraceID().String())
+		fmt.Fprintf(w, "Hello %s!\n", name)
+		return
+	}
+	fmt.Fprintf(w, "Hello %s. Your lucky number is %d!\n", name, number)
 }
 
 func main() {
@@ -61,9 +71,13 @@ func run(logger *slog.Logger) error {
 	if port == "" {
 		port = "8080"
 	}
+	diceURL := os.Getenv("DICE_URL")
+	if diceURL == "" {
+		diceURL = "http://localhost:" + port + "/dice"
+	}
 	srv := &http.Server{
 		Addr:              ":" + port,
-		Handler:           newHandler(logger, tp),
+		Handler:           newHandler(logger, tp, diceURL),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

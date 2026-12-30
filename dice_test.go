@@ -16,7 +16,7 @@ func TestDiceRollIsTraced(t *testing.T) {
 	spans := tracetest.NewSpanRecorder()
 	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans))
 	rec := httptest.NewRecorder()
-	newHandler(slog.New(slog.NewJSONHandler(io.Discard, nil)), tp).
+	newHandler(slog.New(slog.NewJSONHandler(io.Discard, nil)), tp, "").
 		ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/dice", nil))
 
 	ended := spans.Ended() // the roll ends before the request

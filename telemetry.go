@@ -10,6 +10,7 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
+	"go.opentelemetry.io/otel/propagation"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
@@ -30,11 +31,21 @@ func newTracerProvider(ctx context.Context) (trace.TracerProvider, func(context.
 	return tp, tp.Shutdown, nil
 }
 
+// propagator carries the trace between services in the traceparent header.
+var propagator = propagation.TraceContext{}
+
+// isPublic reports whether a request came in through the ingress, which always
+// adds this header. Those callers must not choose our trace IDs or sampling, so
+// their requests start a new trace.
+func isPublic(r *http.Request) bool { return r.Header.Get("X-Forwarded-Host") != "" }
+
 func isHealthCheck(r *http.Request) bool { return r.URL.Path == "/healthz" }
 
 func traceRequests(tp trace.TracerProvider, next http.Handler) http.Handler {
 	return otelhttp.NewHandler(next, "request",
 		otelhttp.WithTracerProvider(tp),
+		otelhttp.WithPropagators(propagator),
+		otelhttp.WithPublicEndpointFn(isPublic),
 		otelhttp.WithFilter(func(r *http.Request) bool { return !isHealthCheck(r) }),
 	)
 }
