@@ -23,6 +23,7 @@ func newMux(logger *slog.Logger, dice *diceClient) *http.ServeMux {
 		greet(w, r, logger, dice, r.PathValue("name"))
 	})
 	mux.HandleFunc("GET /dice", handleDice)
+	mux.HandleFunc("GET /primes", handlePrimes(&throttle{interval: primesInterval}))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprintln(w, "ok")
 	})
@@ -81,9 +82,19 @@ func run(logger *slog.Logger) error {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	errc := make(chan error, 1)
+	errc := make(chan error, 2)
 	go func() { errc <- srv.ListenAndServe() }()
 	logger.Info("listening", "addr", srv.Addr)
+
+	if port := os.Getenv("PPROF_PORT"); port != "" {
+		profiling := &http.Server{
+			Addr:              ":" + port,
+			Handler:           newProfilingHandler(),
+			ReadHeaderTimeout: 5 * time.Second,
+		}
+		defer profiling.Close()
+		go func() { errc <- profiling.ListenAndServe() }()
+	}
 
 	select {
 	case err := <-errc:
