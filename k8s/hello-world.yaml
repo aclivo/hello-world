@@ -3,8 +3,10 @@ kind: Namespace
 metadata:
   name: hello-world
 ---
-apiVersion: apps/v1
-kind: Deployment
+# Blue-green release: the new version starts next to the old one, must pass the
+# checks below, and only then gets the visitors. If it fails, the old one stays.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: hello-world
   namespace: hello-world
@@ -12,6 +14,14 @@ metadata:
     app.kubernetes.io/name: hello-world
 spec:
   replicas: 1
+  strategy:
+    blueGreen:
+      activeService: hello-world
+      previewService: hello-world-preview
+      prePromotionAnalysis:
+        templates:
+          - templateName: hello-world-works
+      scaleDownDelaySeconds: 30 # the old version stays this long after the switch
   selector:
     matchLabels:
       app.kubernetes.io/name: hello-world
@@ -28,7 +38,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hello-world
-          image: zot.registry.svc.cluster.local:5000/hello-world:0.6.0 # bump to release; Tekton builds this tag
+          image: zot.registry.svc.cluster.local:5000/hello-world:0.6.1 # bump to release; Tekton builds this tag
           ports:
             - name: http
               containerPort: 8080
@@ -43,6 +53,11 @@ spec:
               value: hello-world
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
               value: http://alloy.monitoring.svc.cluster.local:4318
+          # Keep serving while Traefik stops sending visitors here.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           readinessProbe:
             httpGet:
               path: /healthz
@@ -75,6 +90,55 @@ spec:
     - name: http
       port: 80
       targetPort: http
+---
+# Reaches the new version before visitors do. Internal: used by the checks below.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-world-preview
+  namespace: hello-world
+spec:
+  selector:
+    app.kubernetes.io/name: hello-world
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: hello-world-works
+  namespace: hello-world
+spec:
+  metrics:
+    - name: dice
+      initialDelay: 3s
+      interval: 2s
+      count: 3
+      successCondition: result.value >= 1 && result.value <= 6
+      provider:
+        web:
+          url: http://hello-world-preview.hello-world.svc.cluster.local/dice
+          timeoutSeconds: 5
+          headers:
+            # A connection kept open from the last release would test the old version.
+            - key: Connection
+              value: close
+            - key: Accept
+              value: application/json
+    - name: greeting
+      initialDelay: 3s
+      interval: 2s
+      count: 3
+      successCondition: result contains "Hello World"
+      provider:
+        web:
+          url: http://hello-world-preview.hello-world.svc.cluster.local/
+          timeoutSeconds: 5
+          headers:
+            - key: Connection
+              value: close
 ---
 # TLS uses Traefik's default wildcard certificate; HTTP redirects to HTTPS.
 apiVersion: networking.k8s.io/v1
