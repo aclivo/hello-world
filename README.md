@@ -7,6 +7,7 @@ Live at https://hello-world.arqdevops.com
 | Path | Response |
 | --- | --- |
 | `/` | `Hello, World!` |
+| `/{name}` | `Hello, {name}!` |
 | `/healthz` | `ok` |
 
 ## Develop
