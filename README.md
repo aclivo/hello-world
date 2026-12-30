@@ -8,6 +8,7 @@ Live at https://hw.arqdevops.com
 | --- | --- |
 | `/` | `Hello, World!` |
 | `/{name}` | `Hello, {name}!` |
+| `/dice` | `You rolled a 4!` (1 to 6; the result is also in the trace) |
 | `/healthz` | `ok` |
 
 ## Develop
