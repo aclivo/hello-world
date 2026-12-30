@@ -19,7 +19,7 @@ const diceSides = 6
 func diceFace(value int) string { return string(rune('⚀' + value - 1)) }
 
 type diceResult struct {
-	Value int `json:"result"`
+	Value int `json:"value"`
 }
 
 // rollDice returns a number from 1 to diceSides, recorded in a span of its own.
