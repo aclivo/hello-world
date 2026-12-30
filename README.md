@@ -27,10 +27,12 @@ Traces are sent over OTLP/HTTP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. They d
 ## Release
 
 1. In a pull request, change the code and bump the image tag in `k8s/hello-world.yaml`.
-2. On merge to `main`, CI publishes `ghcr.io/aclivo/hello-world:<tag>` with [ko](https://ko.build).
-3. Argo CD syncs `k8s/` to the cluster. Until the image is published, the old pod keeps serving.
+2. Within 5 minutes of the merge to `main`, Tekton tests the commit, builds it with [ko](https://ko.build) and pushes the image to the registry inside the cluster.
+3. Argo CD syncs `k8s/` to the cluster. Until the image is there, the old pod keeps serving. The same goes if a test fails: no image is pushed.
 
-If the tag isn't bumped, no new image is published.
+If the tag isn't bumped, the commit is tested and built, but not deployed.
+
+Pull requests are not tested automatically: run `go test ./...` before merging.
 
 ## Set up Argo CD
 
