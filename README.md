@@ -9,6 +9,7 @@ Live at https://hw.arqdevops.com
 | `/` | `Hello World. Your lucky number is 4!` |
 | `/{name}` | `Hello {name}. Your lucky number is 4!` |
 | `/dice` | `You rolled a 4!` (1 to 6; the result is also in the trace). JSON with `Accept: application/json` |
+| `/primes` | `There are 41538 primes below 500000.` Slow on purpose, and limited to one run per second |
 | `/healthz` | `ok` |
 
 The lucky number comes from an HTTP request to `/dice`, at `DICE_URL` (by default, this same server).
@@ -27,6 +28,12 @@ Each request is logged as JSON with its route, status, duration and trace ID.
 Logs never include the name, IP address or user agent, because they are publicly readable in Argo CD.
 
 Traces are sent over OTLP/HTTP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. They do include the full path, client address and user agent, so keep the trace store private. Health checks are neither logged nor traced.
+
+## Profiles
+
+When `PPROF_PORT` is set, CPU and memory profiles are served on that port under `/debug/pprof/`, for Alloy to collect. Never add that port to the Service or the Ingress.
+
+`/primes` exists to give the profiles something to show.
 
 ## Release
 
