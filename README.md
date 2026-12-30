@@ -2,6 +2,8 @@
 
 A small Go HTTP service, deployed to Kubernetes with Argo CD.
 
+Live at https://hello-world.arqdevops.com
+
 | Path | Response |
 | --- | --- |
 | `/` | `Hello, World!` |
