@@ -21,7 +21,7 @@ func TestHandler(t *testing.T) {
 	}
 	for _, tt := range tests {
 		rec := httptest.NewRecorder()
-		newHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tt.path, nil))
+		newMux().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tt.path, nil))
 		if rec.Code != tt.code || rec.Body.String() != tt.body {
 			t.Errorf("GET %s = %d %q, want %d %q", tt.path, rec.Code, rec.Body.String(), tt.code, tt.body)
 		}
@@ -30,7 +30,7 @@ func TestHandler(t *testing.T) {
 
 func TestGreetingIsPlainText(t *testing.T) {
 	rec := httptest.NewRecorder()
-	newHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/%3Cb%3Ex%3C%2Fb%3E", nil))
+	newMux().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/%3Cb%3Ex%3C%2Fb%3E", nil))
 	if got := rec.Header().Get("Content-Type"); got != "text/plain; charset=utf-8" {
 		t.Errorf("Content-Type = %q", got)
 	}

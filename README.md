@@ -17,6 +17,13 @@ go test ./...
 go run .          # listens on :8080, or $PORT
 ```
 
+## Logs and traces
+
+Each request is logged as JSON with its route, status, duration and trace ID.
+Logs never include the name, IP address or user agent, because they are publicly readable in Argo CD.
+
+Traces are sent over OTLP/HTTP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. They do include the full path, client address and user agent, so keep the trace store private. Health checks are neither logged nor traced.
+
 ## Release
 
 1. In a pull request, change the code and bump the image tag in `k8s/hello-world.yaml`.
