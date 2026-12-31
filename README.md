@@ -1,6 +1,6 @@
 # hello-world
 
-A small Go HTTP service, deployed to Kubernetes with Argo CD.
+A small Go HTTP service. This repository has only its code.
 
 Live at https://hw.arqdevops.com
 
@@ -37,20 +37,10 @@ When `PPROF_PORT` is set, CPU and memory profiles are served on that port under 
 
 ## Release
 
-1. In a pull request, change the code and bump the image tag in `k8s/hello-world.yaml`.
-2. Within 5 minutes of the merge to `main`, Tekton tests the commit, builds it with [ko](https://ko.build) and pushes the image to the registry inside the cluster.
-3. Argo CD syncs `k8s/` to the cluster, and [Argo Rollouts](https://argo-rollouts.readthedocs.io) makes a blue-green release: the new version starts next to the old one and must answer `/dice` and `/` correctly before it gets any visitors. It is checked for 2 more minutes after the switch, and visitors go back to the old version if it stops answering correctly or restarts. The old one stops 3 minutes after the switch.
+How it is deployed, and which version runs, is in [aclivo/deployments](https://github.com/aclivo/deployments).
 
-The old version keeps serving if a test fails, the image isn't there yet, or the new version fails its checks.
+1. Merge the change into `main`, then tag it: `git tag v1.2.3 && git push origin v1.2.3`.
+2. Within 5 minutes, Tekton tests that tag, builds it with [ko](https://ko.build) and pushes image `1.2.3` to the registry inside the cluster. An existing version is never overwritten.
+3. Change `version` in `apps/hello-world/values.yaml` of `aclivo/deployments`.
 
-If the tag isn't bumped, the commit is tested and built, but not deployed.
-
-GitHub Actions runs `go vet` and `go test` on every pull request. It only tests: unreviewed code never runs in the cluster, and Tekton builds the image after the merge.
-
-## Set up Argo CD
-
-Once per cluster:
-
-```
-kubectl apply -f argocd/application.yaml
-```
+GitHub Actions runs `go vet` and `go test` on every pull request. It only tests: unreviewed code never runs in the cluster.
