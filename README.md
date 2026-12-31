@@ -45,7 +45,7 @@ The old version keeps serving if a test fails, the image isn't there yet, or the
 
 If the tag isn't bumped, the commit is tested and built, but not deployed.
 
-Pull requests are not tested automatically: run `go test ./...` before merging.
+GitHub Actions runs `go vet` and `go test` on every pull request. It only tests: unreviewed code never runs in the cluster, and Tekton builds the image after the merge.
 
 ## Set up Argo CD
 
