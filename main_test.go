@@ -56,7 +56,7 @@ func TestHandler(t *testing.T) {
 		{"/Tarc%C3%ADsio", http.StatusOK, `Hello Tarcísio\. Your lucky number is [1-6] [⚀-⚅]!`},
 		{"/Ana%20Maria", http.StatusOK, `Hello Ana Maria\. Your lucky number is [1-6] [⚀-⚅]!`},
 		{"/dice", http.StatusOK, `You rolled a [1-6]!`},
-		{"/healthz", http.StatusOK, `ok`},
+		{"/healthz", http.StatusOK, `ok \S+`},
 		{"/a/b", http.StatusNotFound, `404 page not found`},
 	}
 	for _, tt := range tests {

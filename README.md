@@ -10,7 +10,7 @@ Live at https://hw.arqdevops.com
 | `/{name}` | `Hello {name}. Your lucky number is 4 ⚃!` |
 | `/dice` | `You rolled a 4!` (1 to 6; the result is also in the trace). JSON with `Accept: application/json` |
 | `/primes` | `There are 41538 primes below 500000.` Slow on purpose, and limited to one run per second |
-| `/healthz` | `ok` |
+| `/healthz` | `ok 0.8.0`: healthy, and the version that is running |
 
 The lucky number comes from an HTTP request to `/dice`, at `DICE_URL` (by default, this same server).
 Both requests share one trace. If the call fails, the greeting has no number.
