@@ -7,7 +7,7 @@ Live at https://hw.arqdevops.com
 | Path | Response |
 | --- | --- |
 | `/` | `Hello World. Your lucky number is 4 ⚃!` |
-| `/{name}` | `Hello {name}. Your lucky number is 4 ⚃!` |
+| `/{name}` | `Hello {name}. Your lucky number is 4 ⚃!` (spaces around the name are removed; if nothing is left, it greets `World`) |
 | `/dice` | `You rolled a 4!` (1 to 6; the result is also in the trace). JSON with `Accept: application/json` |
 | `/primes` | `There are 41538 primes below 500000.` Slow on purpose, and limited to one run per second |
 | `/healthz` | `ok 0.8.0`: healthy, and the version that is running |

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -20,7 +21,11 @@ func newMux(logger *slog.Logger, dice *diceClient) *http.ServeMux {
 		greet(w, r, logger, dice, "World")
 	})
 	mux.HandleFunc("GET /{name}", func(w http.ResponseWriter, r *http.Request) {
-		greet(w, r, logger, dice, r.PathValue("name"))
+		name := strings.TrimSpace(r.PathValue("name"))
+		if name == "" {
+			name = "World"
+		}
+		greet(w, r, logger, dice, name)
 	})
 	mux.HandleFunc("GET /dice", handleDice)
 	mux.HandleFunc("GET /primes", handlePrimes(&throttle{interval: primesInterval}))
