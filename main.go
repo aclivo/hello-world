@@ -29,6 +29,10 @@ func newMux(logger *slog.Logger, dice *diceClient) *http.ServeMux {
 	})
 	mux.HandleFunc("GET /dice", handleDice)
 	mux.HandleFunc("GET /primes", handlePrimes(&throttle{interval: primesInterval}))
+	mux.HandleFunc("GET /resposta", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprintln(w, 42)
+	})
 	health := "ok " + version()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprintln(w, health)
