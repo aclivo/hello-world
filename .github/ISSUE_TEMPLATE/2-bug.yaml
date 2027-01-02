@@ -1,0 +1,42 @@
+name: Bug
+description: Registrar algo que não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Depois de criar o issue, adicione a label `claude` para o agente corrigir o bug, ou `grill` para discutir antes.
+        Este repositório é público: não inclua senhas, tokens nem dados pessoais, e revise os logs antes de colar.
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu?
+      description: Inclua a mensagem de erro ou a resposta exata, se houver.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduzir
+    attributes:
+      label: Como reproduzir?
+      description: O endereço aberto ou os passos. Se não souber repetir, diga quando aconteceu.
+      placeholder: Abrir `/%20`.
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão
+      description: Aparece em https://hw.arqdevops.com/healthz
+      placeholder: 0.9.0
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs ou trace ID
+      description: O agente não tem acesso ao Grafana, então cole aqui o que for importante.
+      render: text

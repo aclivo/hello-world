@@ -1,0 +1,35 @@
+name: Funcionalidade
+description: Pedir algo novo ou uma mudança no que já existe
+# "grill" starts the agent that questions the idea before anyone builds it.
+labels: [enhancement, grill]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ao criar este issue, o agente **grill** comenta com perguntas em alguns minutos. Quando a ideia estiver pronta, comente `/next` para o código ser escrito.
+        Este repositório é público: não inclua senhas, tokens nem dados pessoais.
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Por quê?
+      description: Qual problema isso resolve, e para quem? Um teste ou aprendizado também é um bom motivo.
+    validations:
+      required: true
+  - type: textarea
+    id: pedido
+    attributes:
+      label: O que deve acontecer?
+      description: O comportamento que você quer, de preferência com um exemplo.
+      placeholder: Ao abrir `/resposta`, o serviço mostra `42`.
+    validations:
+      required: true
+  - type: textarea
+    id: fora
+    attributes:
+      label: O que fica de fora?
+      description: O que não deve ser feito agora.
+  - type: textarea
+    id: pronto
+    attributes:
+      label: Como saber que está pronto?
+      description: O que conferir no final, incluindo casos especiais e erros.
