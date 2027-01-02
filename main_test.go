@@ -58,6 +58,7 @@ func TestHandler(t *testing.T) {
 		{"/%20", http.StatusOK, `Hello World\. Your lucky number is [1-6] [⚀-⚅]!`},
 		{"/%20Ana%20", http.StatusOK, `Hello Ana\. Your lucky number is [1-6] [⚀-⚅]!`},
 		{"/dice", http.StatusOK, `You rolled a [1-6]!`},
+		{"/resposta", http.StatusOK, `42`},
 		{"/healthz", http.StatusOK, `ok \S+`},
 		{"/a/b", http.StatusNotFound, `404 page not found`},
 	}
@@ -66,6 +67,17 @@ func TestHandler(t *testing.T) {
 		if resp.StatusCode != tt.code || !regexp.MustCompile("^"+tt.body+"\n$").MatchString(body) {
 			t.Errorf("GET %s = %d %q, want %d %q", tt.path, resp.StatusCode, body, tt.code, tt.body)
 		}
+	}
+}
+
+func TestRespostaIsPlainText(t *testing.T) {
+	srv := startServer(t, io.Discard, noop.NewTracerProvider())
+	resp, body := get(t, srv.URL+"/resposta")
+	if got := resp.Header.Get("Content-Type"); got != "text/plain; charset=utf-8" {
+		t.Errorf("Content-Type = %q", got)
+	}
+	if body != "42\n" {
+		t.Errorf("body = %q", body)
 	}
 }
 
