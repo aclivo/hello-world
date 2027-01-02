@@ -23,6 +23,11 @@ go test ./...
 go run .          # listens on :8080, or $PORT
 ```
 
+## Issues
+
+Each kind of issue has a form in `.github/ISSUE_TEMPLATE`: a feature (`Funcionalidade`), a bug (`Bug`) or upkeep (`Manutenção`).
+Two labels start an agent, only on issues written by the owner: `grill` questions the idea, and `claude` writes the code and opens a pull request. The feature form adds `grill` by itself.
+
 ## Logs and traces
 
 Each request is logged as JSON with its route, status, duration and trace ID.

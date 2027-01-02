@@ -1,0 +1,33 @@
+name: Manutenção
+description: Documentação, dependências, testes ou organização do código, sem mudar o que o serviço faz
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Depois de criar o issue, adicione a label `claude` para o agente fazer o trabalho, ou `grill` para discutir antes.
+        Este repositório é público: não inclua senhas, tokens nem dados pessoais.
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options:
+        - Documentação
+        - Dependências
+        - Testes
+        - Organização do código
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: tarefa
+    attributes:
+      label: O que deve ser feito?
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Por quê?
+      description: O que melhora, ou o que acontece se ninguém fizer?
+    validations:
+      required: true
